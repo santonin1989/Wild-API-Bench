@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.base_client import build_code_generation_prompt
 
-API_BASE_URL = "https://api.moonshot.ai/v1"
+API_BASE_URL = "https://api.moonshot.cn/v1"
 DEFAULT_MODEL = "kimi-k2.5"
 
 
@@ -13,6 +13,7 @@ def generate_code(instruction: str) -> str:
     from openai import OpenAI
     
     api_key = os.environ.get("MOONSHOT_API_KEY", "")
+    print(api_key)
     if not api_key:
         raise ValueError("API key is required. Set MOONSHOT_API_KEY environment variable.")
     

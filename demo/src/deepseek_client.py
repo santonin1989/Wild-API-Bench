@@ -2,22 +2,11 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.base_client import BaseLLMClient, generate_code as generate_code_helper
+from openai import OpenAI
+from src.base_client import build_code_generation_prompt
 
 API_BASE_URL = "https://api.deepseek.com"
 DEFAULT_MODEL = "deepseek-chat"
-
-
-class DeepSeekClient(BaseLLMClient):
-    """DeepSeek 客户端"""
-
-    def __init__(self, api_key: str = None):
-        super().__init__(
-            api_key=api_key,
-            base_url=API_BASE_URL,
-            default_model=DEFAULT_MODEL,
-            env_key="DEEPSEEK_API_KEY"
-        )
 
 
 def call_deepseek(
@@ -27,14 +16,33 @@ def call_deepseek(
     max_tokens: int = 4096,
 ) -> str:
     """调用 DeepSeek API"""
-    client = DeepSeekClient()
-    return client.call(instruction, model=model, temperature=temperature, max_tokens=max_tokens)
+    api_key = os.environ.get("DEEPSEEK_API_KEY", "")
+    if not api_key:
+        raise ValueError("API key is required. Set DEEPSEEK_API_KEY environment variable.")
+
+    client = OpenAI(api_key=api_key, base_url=API_BASE_URL)
+    response = client.chat.completions.create(
+        model=model,
+        messages=[{"role": "user", "content": instruction}],
+        temperature=temperature,
+        max_tokens=max_tokens,
+    )
+    return response.choices[0].message.content
 
 
 def generate_code(instruction: str) -> str:
     """生成代码的便捷函数"""
-    client = DeepSeekClient()
-    return generate_code_helper(client, instruction)
+    api_key = os.environ.get("DEEPSEEK_API_KEY", "")
+    if not api_key:
+        raise ValueError("API key is required. Set DEEPSEEK_API_KEY environment variable.")
+
+    client = OpenAI(api_key=api_key, base_url=API_BASE_URL)
+    prompt = build_code_generation_prompt(instruction)
+    response = client.chat.completions.create(
+        model=DEFAULT_MODEL,
+        messages=[{"role": "user", "content": prompt}],
+    )
+    return response.choices[0].message.content
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.base_client import build_code_generation_prompt
 
 API_BASE_URL = "https://generativelanguage.googleapis.com/"
-DEFAULT_MODEL = "gemini-2.0-flash"
+DEFAULT_MODEL = "gemini-2.5-flash"
 
 
 def generate_code(instruction: str) -> str:
