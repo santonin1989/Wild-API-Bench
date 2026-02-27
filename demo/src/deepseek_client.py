@@ -2,45 +2,36 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import src
 from openai import OpenAI
-from src.base_client import build_code_generation_prompt
 
 API_BASE_URL = "https://api.deepseek.com"
 DEFAULT_MODEL = "deepseek-chat"
 
 
-def call_deepseek(
-    instruction: str,
-    model: str = DEFAULT_MODEL,
-    temperature: float = 0.7,
-    max_tokens: int = 4096,
-) -> str:
-    """调用 DeepSeek API"""
-    api_key = os.environ.get("DEEPSEEK_API_KEY", "")
-    if not api_key:
-        raise ValueError("API key is required. Set DEEPSEEK_API_KEY environment variable.")
+def _build_prompt(instruction: str) -> str:
+    return f"""请根据以下任务描述生成 Python 代码。只输出代码，不要输出其他内容。
 
-    client = OpenAI(api_key=api_key, base_url=API_BASE_URL)
-    response = client.chat.completions.create(
-        model=model,
-        messages=[{"role": "user", "content": instruction}],
-        temperature=temperature,
-        max_tokens=max_tokens,
-    )
-    return response.choices[0].message.content
+任务描述：
+{instruction}
+
+要求：
+1. 只输出 Python 代码
+2. 不要包含任何解释或注释
+3. 代码应该可以直接运行
+"""
 
 
 def generate_code(instruction: str) -> str:
-    """生成代码的便捷函数"""
+    """生成代码"""
     api_key = os.environ.get("DEEPSEEK_API_KEY", "")
     if not api_key:
         raise ValueError("API key is required. Set DEEPSEEK_API_KEY environment variable.")
 
     client = OpenAI(api_key=api_key, base_url=API_BASE_URL)
-    prompt = build_code_generation_prompt(instruction)
     response = client.chat.completions.create(
         model=DEFAULT_MODEL,
-        messages=[{"role": "user", "content": prompt}],
+        messages=[{"role": "user", "content": _build_prompt(instruction)}],
     )
     return response.choices[0].message.content
 

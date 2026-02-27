@@ -2,28 +2,36 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.base_client import build_code_generation_prompt
+import src
+from google import genai
 
-API_BASE_URL = "https://generativelanguage.googleapis.com/"
 DEFAULT_MODEL = "gemini-2.5-flash"
 
 
+def _build_prompt(instruction: str) -> str:
+    return f"""请根据以下任务描述生成 Python 代码。只输出代码，不要输出其他内容。
+
+任务描述：
+{instruction}
+
+要求：
+1. 只输出 Python 代码
+2. 不要包含任何解释或注释
+3. 代码应该可以直接运行
+"""
+
+
 def generate_code(instruction: str) -> str:
-    """生成代码的便捷函数"""
-    from google import genai
-    
+    """生成代码"""
     api_key = os.environ.get("GEMINI_API_KEY", "")
     if not api_key:
         raise ValueError("API key is required. Set GEMINI_API_KEY environment variable.")
-    
+
     client = genai.Client(api_key=api_key)
-    
-    prompt = build_code_generation_prompt(instruction)
     response = client.models.generate_content(
         model=DEFAULT_MODEL,
-        contents=prompt,
+        contents=_build_prompt(instruction),
     )
-    
     return response.text
 
 
