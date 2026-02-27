@@ -2,14 +2,22 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.glm5_client import generate_code
+from src.client import get_client
 from src.evaluator import evaluate_model
 from dotenv import load_dotenv
 
 load_dotenv(os.path.join(os.path.dirname(os.path.dirname(__file__)), '.env'))
 
-# 运行评测
-print("开始评测...")
+if len(sys.argv) < 2:
+    print("用法: python run_benchmark.py <model>")
+    print("支持的模型: glm5, deepseek, kimi, gemini")
+    print("示例: python run_benchmark.py kimi")
+    sys.exit(1)
+
+model = sys.argv[1]
+generate_code = get_client(model)
+
+print(f"开始评测 ({model})...")
 benchmark_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'final_benchmark.jsonl')
 stats = evaluate_model(benchmark_path, generate_code)
 
