@@ -68,7 +68,6 @@ class BaseLLMClient(ABC):
     def call(
         self,
         instruction: str,
-        api_key: str = None,
         model: str = None,
         temperature: float = 0.7,
         max_tokens: int = 4096,
@@ -78,7 +77,6 @@ class BaseLLMClient(ABC):
 
         Args:
             instruction: 给模型的指令/提示词
-            api_key: API Key
             model: 模型名称
             temperature: 采样温度
             max_tokens: 最大生成 token 数
@@ -111,17 +109,16 @@ def build_code_generation_prompt(instruction: str) -> str:
 """
 
 
-def generate_code(client: BaseLLMClient, instruction: str, api_key: str = None) -> str:
+def generate_code(client: BaseLLMClient, instruction: str) -> str:
     """
     生成代码的便捷函数。
 
     Args:
         client: LLM 客户端实例
         instruction: 代码生成任务描述
-        api_key: API Key
 
     Returns:
         生成的 Python 代码字符串
     """
     prompt = build_code_generation_prompt(instruction)
-    return client.call(prompt, api_key=api_key)
+    return client.call(prompt)
