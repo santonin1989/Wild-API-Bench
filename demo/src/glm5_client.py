@@ -1,5 +1,16 @@
 import json
 import os
+import sys
+
+# 尝试从 .env 文件加载环境变量
+_env_path = os.path.join(os.path.dirname(__file__), '..', '.env')
+if os.path.exists(_env_path):
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(_env_path)
+    except ImportError:
+        pass  # dotenv 未安装时静默跳过
+
 import requests
 
 ZHIPU_API_KEY = os.environ.get("ZHIPU_API_KEY", "")
@@ -147,8 +158,17 @@ def generate_code(instruction: str, api_key: str = None) -> str:
 
 
 if __name__ == "__main__":
-    import json
-
+    api_key = os.environ.get("ZHIPU_API_KEY", "")
+    
+    if not api_key:
+        print("错误: 未设置 ZHIPU_API_KEY")
+        print("")
+        print("请选择以下方式之一配置 API Key:")
+        print("1. 设置环境变量: export ZHIPU_API_KEY='your-key'")
+        print("2. 在 demo/.env 文件中添加: ZHIPU_API_KEY='your-key'")
+        print("3. 直接传入参数调用函数")
+        sys.exit(1)
+    
     test_instruction = "实现一个函数，计算两个数的和。"
 
     print("测试调用 GLM-5 API...")
@@ -158,4 +178,3 @@ if __name__ == "__main__":
         print(result)
     except Exception as e:
         print(f"错误: {e}")
-        print("请设置 ZHIPU_API_KEY 环境变量后再试")
