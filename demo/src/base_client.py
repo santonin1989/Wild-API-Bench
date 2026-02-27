@@ -96,37 +96,6 @@ class BaseLLMClient(ABC):
         )
         return response.choices[0].message.content
 
-    def call_stream(
-        self,
-        instruction: str,
-        api_key: str = None,
-        model: str = None,
-        temperature: float = 0.7,
-    ):
-        """
-        流式调用大模型 API。
-
-        Args:
-            instruction: 给模型的指令/提示词
-            api_key: API Key
-            model: 模型名称
-            temperature: 采样温度
-
-        Yields:
-            模型生成的文本片段
-        """
-        model = model or self._default_model
-        response = self.client.chat.completions.create(
-            model=model,
-            messages=[{"role": "user", "content": instruction}],
-            temperature=temperature,
-            stream=True
-        )
-
-        for chunk in response:
-            if chunk.choices and chunk.choices[0].delta.content:
-                yield chunk.choices[0].delta.content
-
 
 def build_code_generation_prompt(instruction: str) -> str:
     """构建代码生成的提示词模板。"""

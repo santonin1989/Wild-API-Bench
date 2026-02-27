@@ -32,17 +32,6 @@ def call_glm5(
     return client.call(instruction, model=model, temperature=temperature, max_tokens=max_tokens)
 
 
-def call_glm5_stream(
-    instruction: str,
-    api_key: str = None,
-    model: str = DEFAULT_MODEL,
-    temperature: float = 0.7,
-):
-    """流式调用智谱 GLM-5 API"""
-    client = GLM5Client(api_key)
-    return client.call_stream(instruction, model=model, temperature=temperature)
-
-
 def generate_code_func(instruction: str, api_key: str = None) -> str:
     """生成代码的便捷函数"""
     client = GLM5Client(api_key)
