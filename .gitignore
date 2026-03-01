@@ -1,2 +1,6 @@
 # Demo environment variables
 demo/.env
+__pycache__
+.catpaw
+demo_projects/*
+.DS_Store
